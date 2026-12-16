@@ -2,71 +2,77 @@
 [![English](https://img.shields.io/badge/lang-English-blue.svg?style=for-the-badge)](README.md)
 [![Svenska](https://img.shields.io/badge/lang-Svenska-green.svg?style=for-the-badge)](README_SV.md)
 
-Ett litet Windows-program för ComfyUI's `custom_nodes` mapp: Detta program berättar för dig vilka noder inväntar uppdaterade ("upstream") commits.
-Programmet uppdaterar **endast de noder du klickar in på** - inga fler `git reset --hard` på allt.
-Inget lokalt kommer att ändras.
+Ett litet Windows-program för ComfyUIs `custom_nodes`-mapp: det berättar vilka noder som har
+upstream-commits som väntar och uppdaterar **endast de du bockar för**. Slut på `git reset --hard` på
+allt – och inget som har lokala ändringar rörs någonsin.
 
 ![ComfyUI Node Updater with three nodes behind upstream](screenshots/updates.png)
 
 ## Anledning
-När du uppdaterar `custom nodes` så är det oftast om 3 saker:
-ett så kallat "bulk" skript, som resettar alla repon (och tyst kastar lokala commits och ändringar), eller en Wizard som uppdaterar allt som ger dig inget val att säga ja eller nej - eller, en terminal per mapp. Det här programmet siktar på att lösa dessa problem. Det visar dig vad som händer bakom kulliserna, låter dig välja saker och vägrar ha sönder ditt arbete.
+När du uppdaterar `custom_nodes` handlar det oftast om en av tre saker: ett så kallat "bulk"-skript
+som återställer alla repon (och tyst kastar bort lokala commits eller ändringar), en "update all"-funktion
+i Manager som inte ger dig något val, eller en terminal per mapp. Det här programmet försöker lösa de
+problemen. Det visar vad som faktiskt ligger efter, låter dig välja och vägrar förstöra ditt arbete.
 
 ## Funktioner
 
-- **Pär-nod vy**: aktuella comitten → "upstream" commit, hur många commits som ligger bakom, och subjekten från upp till tre av dem.
-- **Klicka i på vad du vill**, endast uppdaterar dom i-klickade (`Select all` / `Select none`) och ett (`Only nodes with updates`) filter.
-- **Lokalt arbete är skyddat**: en såkallad lokal commit eller en "uncommitted" spårad fil markerar raden `left alone` (amber) och dess checkbox är avstängd - en reset skulle förstöra den, det här programmet kommer inte förstöra den dock.
-- **Requirements Wizard** (Frivillig): installerar en nods `requirements.txt` fil i din ComfyUI
-  Python, antingen pär nod eller automatiskt efter uppdateringar. Den kommer inte att replejsa ROCm torch/triton builds (detaljer nedan).
-- Drar 6 reporn åt gången, så checkar ~25 noder tar bara några sekunder.
-- kommer ihåg din `custom_nodes` mapp, fönster size och andra inställningar/flaggor.
-- **Fem Teman**, är ändratt live från de 3 punkterna i toolbaren: Midnight, OLED, Nord, Dracula, Latte.
-- Aktivitets log med varje `git` & `pip` steg.
+- **Vy per nod**: nuvarande commit → upstream-commit, hur många commits den ligger efter och
+  ämnesraderna för upp till tre av dem.
+- **Bocka för det du vill ha**; sedan uppdaterar en knapp exakt de noderna. `Select all` / `Select none`
+  och filtret `Only nodes with updates`.
+- **Lokalt arbete skyddas**: en lokal commit eller en ej committad spårad fil markerar raden
+  `left alone` (bärnsten) och inaktiverar kryssrutan – en reset skulle förstöra arbetet, så programmet gör det inte.
+- **Requirements-installerare** (valfritt): installerar en nods `requirements.txt` i din ComfyUI-Python,
+  antingen per nod eller automatiskt efter uppdateringar. Den vägrar ersätta ROCm-bygget av torch/triton (detaljer nedan).
+- Hämtar sex repon åt gången, så att kontrollera ~25 noder tar bara några sekunder.
+- Kommer ihåg din `custom_nodes`-mapp, fönsterstorlek och inställningar.
+- **Fem teman**, som byts live från prickarna i verktygsfältet: Midnight, OLED, Nord, Dracula, Latte.
+- Aktivitetslogg med varje `git`- och `pip`-steg.
 
 ## Teman
 
 ![Nord theme](screenshots/themes.png)
-Välj en av 5 punkter på den högra sidan av toolbaren; fönstret och titeln ändras omedelbart och valet kommer bli ihågkommet.
-temat "Midnight" är det defaulta temat, OLED är på för 100% mörka rum och Latte är den ljusa.
+Välj någon av de fem prickarna till höger i verktygsfältet; fönstret och titelraden ändras omedelbart
+och valet sparas. Midnight är standard, OLED är äkta svart för mörka rum och Latte är det ljusa.
 
 ## Beroenden
 
 - Windows 10/11
 - `git` i `PATH`
-- .NET 8 Desktop Runtime för release-builden (finns redan på de flesta Windows-installationer med .NET;
-  annars [ladda ner det här](https://dotnet.microsoft.com/download/dotnet/8.0)). Bygga den fristående
-  ("*self-contained*") ifall du behöver köra det på en maskin som inte har detta.
+- .NET 8 Desktop Runtime för release-bygget (finns redan på de flesta Windows-installationer med .NET;
+  annars [ladda ner det här](https://dotnet.microsoft.com/download/dotnet/8.0)). Bygg det fristående
+  ("*self-contained*") om du behöver köra det på en maskin som saknar det.
 
 ## Kom igång
 
 - **Ladda ner**: hämta `ComfyNodeUpdater.exe` från [Releases](../../releases) - en enda fil, inget installationsprogram.
-- **Bygga**: se [Bygga](#Bygga).
+- **Bygg**: se [Bygga](#bygga).
 
 ## Hur / Användning
 
 1. Starta `ComfyNodeUpdater.exe`. Den kontrollerar den senast ihågkomna mappen; med `Change folder` väljer du din
    `custom_nodes`-mapp (t.ex. `H:\rocm313\ComfyUI\custom_nodes`).
-2. Blå rader har uppdateringar. Bocka i de du vill ha och tryck på **Update selected**.
-3. Starta om ComfyUI så att den nya nodkoden laddas in.
+2. Blå rader har uppdateringar. Bocka för dem du vill ha och tryck på **Update selected**.
+3. Starta om ComfyUI så att den nya nodkoden laddas.
 
-En nod du nyss klonat ligger redan på uppströms (*upstream*) senaste commit, så den visas aldrig som uppdateringsbar. Det gör inget, dess beroenden (*requirements*) spelar fortfarande roll:
+En nod som du nyss klonat ligger redan på upstreams senaste commit, så den visas aldrig som uppdaterbar.
+Det gör inget – dess beroendekrav (*requirements*) spelar fortfarande roll:
 
 ### Färska kloner och `requirements.txt`
 
-Varje rad med en `requirements.txt` visar en **Install requirements**-knapp, även när noden är
+Varje rad som har en `requirements.txt` visar en **Install requirements**-knapp, även när noden är
 `up to date`:
 
 ![Installera beroenden efter en färsk klon](screenshots/requirements.png)
 
-- **Manuellt**: klicka på knappen - den visar vad som skulle installeras och frågar först.
-- **Automatiskt**: bocka i `Install requirements.txt after updating (portable Python)`; varje nod
-  som uppdateras installeras direkt efter återställningen. Måletolkens sökväg står på samma rad
+- **Manuellt**: klicka på knappen – den visar vad som skulle installeras och frågar först.
+- **Automatiskt**: bocka för `Install requirements.txt after updating (portable Python)`; för varje nod
+  som uppdateras installeras kraven direkt efter återställningen. Måltolkens sökväg står på samma rad
   (`python: …\python_embeded\python.exe`); `settings` öppnar pip-inställningarna.
 
 ### Conda eller någon annan miljö
 
-`settings` tar ett kommando som slutar med `-m pip`, så installationen kan ske i vilken miljö som helst där ComfyUI körs:
+`settings` tar ett kommando som slutar med `-m pip`, så installationen kan göras i vilken miljö ComfyUI än körs i:
 
 ![pip-inställningar](screenshots/pip-settings.png)
 
@@ -78,28 +84,28 @@ call C:\miniconda3\Scripts\activate.bat comfy && python -m pip
 
 `{python}` ersätts med sökvägen i det första fältet, så i det enkla conda-fallet pekar man det fältet mot `…\miniconda3\envs\comfy\python.exe`. Kommandot körs via `cmd`, så `&&`-kedjor och aktiveringsskript fungerar precis som i en terminal.
 
-### Den kan inte förstöra din ROCm-installation
+### Den kan inte förstöra ditt ROCm-bygge
 
-En blind `pip install -r requirements.txt` kan dra in CUDA-paket över en ROCm-miljö. Den här appen:
+En blind `pip install -r requirements.txt` kan dra in CUDA-paket i en ROCm-miljö. Det här programmet:
 
 1. Tar bort `torch`, `torchvision`, `torchaudio`, `triton`, `triton-windows`, `pytorch-triton`,
    `pytorch-triton-rocm`, `xformers`, `flash-attn`, `tensorrt`, `onnxruntime-gpu` från filen, och
-   tar bort pip-alternativrader (`-r`, `--index-url`, `-e`) så att de inte kan komma in igen.
+   tar bort pip-alternativrader (`-r`, `--index-url`, `-e`) så att de inte kan komma tillbaka.
 2. Kör `pip install --dry-run --report` först; om ett *beroende* skulle installera något blockerat paket,
-   nekar den och namnger det innan något skrivs till disk.
-3. Först därefter körs den riktiga installationen, med utdata strömmad direkt till aktivitetsloggen.
+   vägrar den och namnger det innan något skrivs till disk.
+3. Först därefter körs den riktiga installationen, med utdata som strömmas direkt till aktivitetsloggen.
 
 ## Vad den inte gör
 
-- Ingen `git clean`, ingen filborttagning, och den rör inte ospårade (untracked) filer.
-- Ingen återställning (reset) på en nod med lokala commits eller ej committade spårade filer.
-- Inga egna nätverksanrop: endast git fetch/pull för mappen du pekar den mot, samt pip när du ber den att installera något.
+- Ingen `git clean`, ingen filradering och inga ospårade (untracked) filer rörs.
+- Ingen reset på en nod som har lokala commits eller ej committade spårade filer.
+- Inga egna nätverksanrop: bara git fetch/pull för mappen du pekar den mot, och pip när du ber den installera något.
 
-Själva uppdateringen är `git reset --hard <upstream>` – på en ren nod ger det exakt samma resultat som `git pull`.
+Själva uppdateringen är `git reset --hard <upstream>` – på en ren nod ger det samma resultat som `git pull` skulle ge dig.
 
 ## Kommandorad
 
-Användbart för skript och för att kontrollera utan fönstret:
+Användbart i skript och för att kontrollera utan fönster:
 
 ```text
 ComfyNodeUpdater.exe --self-test report.txt            # skapar tillfälliga repos, 18 kontroller, exit 0/1
@@ -109,7 +115,7 @@ ComfyNodeUpdater.exe --folder <custom_nodes> [--theme nord] # öppna fönstret p
 ComfyNodeUpdater.exe --version
 ```
 
-`--check` uppdaterar aldrig någonting. `--pip` följer samma filter - och dry-run-regler som fönstret.
+`--check` uppdaterar aldrig någonting. `--pip` följer samma filter- och dry-run-regler som fönstret.
 
 ## Bygga
 
@@ -137,7 +143,7 @@ För en dator utan .NET, lägg till `--self-contained true` (en enstaka fil på 
 | Sökväg | Beskrivning |
 |---|---|
 | `src/MainWindow.xaml(.cs)` | fönstret |
-| `src/NodeChecker.cs` | skanning, fetch, behind/ahead, skydd mot lokala ändringar |
+| `src/NodeChecker.cs` | skanning, fetch, behind/ahead, skydd av lokalt arbete |
 | `src/Git.cs` | git-köraren (inget konsolfönster, inga frågor) |
 | `src/PipInstaller.cs` | filtrering av requirements, dry-run-skydd, installation |
 | `src/Models.cs` | en rads status och text |
@@ -148,7 +154,7 @@ För en dator utan .NET, lägg till `--self-contained true` (en enstaka fil på 
 ## Anteckningar
 
 - `.NET 8` krävs vid körning för release-bygget; det krävs inte för det fristående (self-contained) bygget.
-- Appen läser endast git-status; den klonar, raderar eller lägger inte till noder.
+- Appen läser endast git-status; den varken klonar, raderar eller lägger till noder.
 - Testad på Windows 11 med ComfyUI 0.44 och ROCm, mot tillfälliga repos för skyddsmekanismerna och
   från början till slut genom fönstret för uppdateringsflödet.
 
@@ -162,7 +168,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-CI bygger exe-filen, kör självtestet med 18 kontroller och bifogar binärfilen till en GitHub-release för den taggen.
+CI bygger exe-filen, kör självtestet med 18 kontroller och bifogar binärfilen till en GitHub-release för taggen.
 
 ## Licens
 
